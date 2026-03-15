@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TikTok Recharge Pro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --tk-red: #fe2c55;
+            --tk-blue: #25f4ee;
+            --tk-dark: #161823;
+            --tk-gray: #8a8a8e;
+            --tk-light-gray: #f1f1f2;
+            --coin-gold: #face15;
+        }
+
+        body {
+            margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f8f8f8; display: flex; justify-content: center;
+        }
+
+        .phone-container {
+            width: 100%; max-width: 450px; background: white; min-height: 100vh;
+            position: relative; box-shadow: 0 0 20px rgba(0,0,0,0.1); overflow: hidden;
+        }
+
+        /* Top Balance Bar */
+        .balance-bar {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 20px; border-bottom: 1px solid #eee; background: #fff;
+        }
+
+        .p-20 { padding: 20px; }
+        
+        /* THE PART YOU ASKED FOR: Total amount under Recharge */
+        .recharge-header-box { margin-bottom: 25px; }
+        .recharge-header-box h1 { font-size: 22px; margin: 0; font-weight: 700; }
+        .total-display-row { 
+            display: flex; align-items: center; margin-top: 8px; 
+            font-size: 28px; font-weight: 800; color: var(--tk-dark);
+        }
+        .main-black-icon { font-size:25px; margin-right: 10px; }
+
+        .search-input {
+            background: var(--tk-light-gray); border-radius: 4px; padding: 12px;
+            display: flex; align-items: center; margin-bottom: 10px;
+        }
+        .search-input input { border: none; background: transparent; outline: none; width: 100%; font-size: 16px; }
+        .promo { color: var(--tk-red); font-size: 12px; margin-bottom: 20px; }
+
+        /* TikTok Gold Coin Style */
+        .tk-coin {
+            width: 20px; height: 20px; background: var(--coin-gold);
+            border-radius: 50%; display: inline-flex; align-items: center;
+            justify-content: center; border: 1px solid #eebc05;
+        }
+        .tk-coin i { color: white; font-size: 10px; }
+
+        /* Coin Grid */
+        .coin-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .coin-item {
+            border: 1px solid #e1e1e2; border-radius: 8px; padding: 15px 5px;
+            text-align: center; cursor: pointer; transition: 0.2s;
+        }
+        .coin-item:active { transform: scale(0.95); background: #fafafa; }
+        .coin-item .coin-row { display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 2px; }
+        .coin-item b { font-size: 16px; }
+        .coin-item span { color: var(--tk-gray); font-size: 12px; display: block; }
+
+        /* Overlays */
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: white; display: none; flex-direction: column; z-index: 1000; }
+        
+        /* Keypad */
+        #custom-keypad-overlay { background: rgba(0,0,0,0.5); justify-content: flex-end; }
+        .keypad-sheet { background: white; width: 100%; border-radius: 16px 16px 0 0; padding: 20px; box-sizing: border-box; }
+        .keypad-display { font-size: 36px; font-weight: bold; text-align: center; margin-bottom: 20px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .keypad-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .key { background: #f8f8f8; padding: 18px; text-align: center; border-radius: 8px; font-size: 20px; font-weight: 600; cursor: pointer; }
+
+        /* Order Summary Card */
+        .visa-card { background: #f9f9f9; padding: 15px; border-radius: 10px; margin: 25px 0; display: flex; align-items: center; justify-content: space-between; border: 1px solid #eee; }
+        .pay-now-btn { background: var(--tk-dark); color: white; width: 100%; padding: 16px; border: none; border-radius: 4px; font-weight: bold; font-size: 16px; cursor: pointer; }
+
+        /* Spinner Animation */
+        .spinner-container { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; }
+        .spinner { position: relative; width: 60px; height: 30px; margin-bottom: 20px; }
+        .dot { width: 28px; height: 28px; border-radius: 50%; position: absolute; mix-blend-mode: multiply; animation: move 1.2s infinite ease-in-out; }
+        .dot-red { background: var(--tk-red); left: 0; }
+        .dot-blue { background: var(--tk-blue); right: 0; animation-delay: 0.6s; }
+        @keyframes move { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(32px); } }
+
+        /* Success */
+        .success-circle { width: 80px; height: 80px; background: #25d366; color: white; border-radius: 50%; font-size: 45px; line-height: 80px; text-align: center; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="phone-container">
+    <div class="balance-bar">
+        <i class="fa-solid fa-chevron-left"></i>
+        <span style="font-weight: 600;">Get Coins </span>
+        <i class="fa-solid fa-ellipsis"></i>
+    </div>
+
+    <div class="p-20">
+        <div class="recharge-header-box">
+            <h1>Recharge</h1>
+            <div class="total-display-row">
+                <i class="fa-brands fa-tiktok main-black-icon"></i>
+                <span style="font-size: 20px;" id="current-balance">52,304,000</span>
+            </div>
+        </div>
+
+        <div class="search-input">
+            <input type="text" id="username" placeholder="Username">
+            <i class="fa-solid fa-magnifying-glass" style="color:#ccc"></i>
+        </div>
+        <p class="promo">Save around 25% with a lower third-party service fee.</p>
+
+        <div class="coin-grid">
+            <div class="coin-item" onclick="prepareOrder(70, 0.74)"><div class="coin-row"><div class="tk-coin"><i class="fa-brands fa-tiktok"></i></div><b>70</b></div><span>$0.74</span></div>
+            <div class="coin-item" onclick="prepareOrder(350, 3.70)"><div class="coin-row"><div class="tk-coin"><i class="fa-brands fa-tiktok"></i></div><b>350</b></div><span>$3.70</span></div>
+            <div class="coin-item" onclick="prepareOrder(700, 7.40)"><div class="coin-row"><div class="tk-coin"><i class="fa-brands fa-tiktok"></i></div><b>700</b></div><span>$7.40</span></div>
+            <div class="coin-item" onclick="prepareOrder(1400, 14.80)"><div class="coin-row"><div class="tk-coin"><i class="fa-brands fa-tiktok"></i></div><b>1,400</b></div><span>$14.80</span></div>
+            <div class="coin-item" onclick="prepareOrder(3500, 37.00)"><div class="coin-row"><div class="tk-coin"><i class="fa-brands fa-tiktok"></i></div><b>3,500</b></div><span>$37.00</span></div>
+            <div class="coin-item" onclick="prepareOrder(17500, 185.00)"><div class="coin-row"><div class="tk-coin"><i class="fa-brands fa-tiktok"></i></div><b>17,500</b></div><span>$185.00</span></div>
+            
+            <div class="coin-item" onclick="openKeypad()" style="border-color:#face15">
+                <i class="fa-solid fa-gear" style="color:#face15; display:block; margin-bottom:4px;"></i>
+                <b>Custom</b>
+                <span>Enter amount</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="custom-keypad-overlay" class="overlay" onclick="closeKeypad()">
+    <div class="keypad-sheet" onclick="event.stopPropagation()">
+        <div class="keypad-display">
+            <div class="tk-coin" style="width:28px; height:28px;"><i class="fa-brands fa-tiktok" style="font-size:15px;"></i></div>
+            <span id="typing-area">0</span>
+        </div>
+        <div class="keypad-grid">
+            <div class="key" onclick="typeNum('1')">1</div><div class="key" onclick="typeNum('2')">2</div><div class="key" onclick="typeNum('3')">3</div>
+            <div class="key" onclick="typeNum('4')">4</div><div class="key" onclick="typeNum('5')">5</div><div class="key" onclick="typeNum('6')">6</div>
+            <div class="key" onclick="typeNum('7')">7</div><div class="key" onclick="typeNum('8')">8</div><div class="key" onclick="typeNum('9')">9</div>
+            <div class="key" onclick="typeNum('C')" style="color:var(--tk-red)">C</div><div class="key" onclick="typeNum('0')">0</div><div class="key" onclick="typeNum('back')">⌫</div>
+            <div class="pay-now-btn" style="grid-column: span 3; margin-top:10px; text-align:center" onclick="submitCustom()">Recharge</div>
+        </div>
+    </div>
+</div>
+
+<div id="order-overlay" class="overlay">
+    <div class="balance-bar"><i class="fa-solid fa-xmark" onclick="closeOverlays()"></i> <b>Order summary</b> <span></span></div>
+    <div class="p-20">
+        <div style="display:flex; justify-content:space-between; margin-bottom:15px;"><span>Account</span> <b id="sum-user">---</b></div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:15px;">
+            <span>Coins</span> 
+            <div style="display:flex; align-items:center; gap:6px;">
+                <div class="tk-coin"><i class="fa-brands fa-tiktok"></i></div>
+                <b id="sum-coins">0</b>
+            </div>
+        </div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:15px;"><span>Total</span> <b id="sum-total">$0.00</b></div>
+        
+        <div class="visa-card">
+            <div style="display:flex; align-items:center;">
+                <i class="fa-brands fa-cc-visa" style="font-size:30px; color:#1a1f71; margin-right:15px;"></i>
+                <div>
+                    <div style="font-weight:bold;">Visa **** 6422</div>
+                    <div style="color:gray; font-size:12px;">Payment method</div>
+                </div>
+            </div>
+            <i class="fa-solid fa-chevron-right" style="color:#ccc"></i>
+        </div>
+
+        <button class="pay-now-btn" onclick="runProcess()">Pay now</button>
+    </div>
+</div>
+
+<div id="loader-overlay" class="overlay">
+    <div class="spinner-container">
+        <div class="spinner"><div class="dot dot-red"></div><div class="dot dot-blue"></div></div>
+        <p>Processing your payment...</p>
+    </div>
+</div>
+
+<div id="success-overlay" class="overlay">
+    <div class="spinner-container">
+        <div class="success-circle">✓</div>
+        <h2>Payment Completed</h2>
+        <p id="success-msg" style="padding:0 40px; text-align:center; color:#666;"></p>
+        <button onclick="closeOverlays()" class="pay-now-btn" style="width:200px; margin-top:20px;">Go back</button>
+    </div>
+</div>
+
+<script>
+    let balance = 52304000;
+    let pendingAmount = 0;
+    let typedValue = "";
+
+    function updateBalanceDisplay() {
+        document.getElementById('current-balance').innerText = balance.toLocaleString();
+    }
+
+    function openKeypad() { document.getElementById('custom-keypad-overlay').style.display = 'flex'; }
+    function closeKeypad() { document.getElementById('custom-keypad-overlay').style.display = 'none'; }
+
+    function typeNum(val) {
+        if(val === 'C') typedValue = "";
+        else if(val === 'back') typedValue = typedValue.slice(0, -1);
+        else if(typedValue.length < 9) typedValue += val;
+        document.getElementById('typing-area').innerText = typedValue || "0";
+    }
+
+    function submitCustom() {
+        if(!typedValue || typedValue === "0") return;
+        let amt = parseInt(typedValue);
+        closeKeypad();
+        prepareOrder(amt, amt * 0.0105);
+        typedValue = "";
+        document.getElementById('typing-area').innerText = "0";
+    }
+
+    function prepareOrder(coins, price) {
+        const user = document.getElementById('username').value;
+        if(!user) return alert("Enter username first");
+        pendingAmount = coins;
+        document.getElementById('sum-user').innerText = user;
+        document.getElementById('sum-coins').innerText = coins.toLocaleString();
+        document.getElementById('sum-total').innerText = "$" + price.toFixed(2);
+        document.getElementById('order-overlay').style.display = 'block';
+    }
+
+    function runProcess() {
+        document.getElementById('order-overlay').style.display = 'none';
+        document.getElementById('loader-overlay').style.display = 'flex';
+        setTimeout(() => {
+            balance -= pendingAmount;
+            updateBalanceDisplay();
+            document.getElementById('loader-overlay').style.display = 'none';
+            document.getElementById('success-overlay').style.display = 'flex';
+            document.getElementById('success-msg').innerText = `You recharged ${pendingAmount.toLocaleString()} Coins.`;
+        }, 2000);
+    }
+
+    function closeOverlays() {
+        document.querySelectorAll('.overlay').forEach(el => el.style.display = 'none');
+    }
+</script>
+
+</body>
+</html>
